@@ -65,13 +65,15 @@ function dispatchUpgradeEvent() {
 
 export function upgradeReroll(): void {
   const current = getRerollQuota();
-  localStorage.setItem(REROLL_QUOTA_KEY, (current + 1).toString());
-  dispatchUpgradeEvent();
+  if (current < 10) {
+    localStorage.setItem(REROLL_QUOTA_KEY, (current + 1).toString());
+    dispatchUpgradeEvent();
+  }
 }
 
 export function upgradeHandSlot(): void {
   const current = getMaxHandSlot();
-  if (current < 7) {
+  if (current < 10) {
     localStorage.setItem(MAX_HAND_SLOT_KEY, (current + 1).toString());
     dispatchUpgradeEvent();
   }

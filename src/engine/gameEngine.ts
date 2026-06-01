@@ -16,11 +16,11 @@ import { trackDailyProgress } from './dailyQuestEngine';
 import { addGold, getRerollQuota, getMaxHandSlot } from './economyEngine';
 
 // ────────────────────────────── Constants ──────────────────────────────────
-export const BOARD_ROWS = 7;
+export const BOARD_ROWS = 9;
 export const BOARD_COLS = 5;
 export const MAX_TURNS = 20;
-export const PLAYER_SPAWN_ROW = 6;
-export const ENEMY_SPAWN_ROW = 0;
+export const PLAYER_SPAWN_ROW = 7;
+export const ENEMY_SPAWN_ROW = 1;
 export const MAX_ENERGY = 10;
 export const ENERGY_PER_TURN = 2;
 
@@ -430,26 +430,9 @@ export function checkWinCondition(state: GameState): GameState {
   let winner: Owner | null = null;
   const logs = [...state.battleLog];
   
-  let playerHp = state.playerHp;
-  let enemyHp = state.enemyHp;
+  const playerHp = state.playerHp;
+  const enemyHp = state.enemyHp;
   const board = cloneBoard(state.board);
-
-  for (let c = 0; c < BOARD_COLS; c++) {
-    const topUnit = board[0][c];
-    if (topUnit && topUnit.owner === 'player') {
-      const dmg = topUnit.stars === 2 ? 15 : 5;
-      enemyHp = Math.max(0, enemyHp - dmg);
-      board[0][c] = null;
-      logs.push({ id: genId('log'), message: `💥 ${topUnit.name} MENEMBUS garis musuh! (-${dmg} HP)`, type: 'breakthrough' });
-    }
-    const botUnit = board[BOARD_ROWS - 1][c];
-    if (botUnit && botUnit.owner === 'enemy') {
-      const dmg = botUnit.stars === 2 ? 15 : 5;
-      playerHp = Math.max(0, playerHp - dmg);
-      board[BOARD_ROWS - 1][c] = null;
-      logs.push({ id: genId('log'), message: `💥 ${botUnit.name} MENEMBUS garis kita! (-${dmg} HP)`, type: 'breakthrough' });
-    }
-  }
 
   if (playerHp <= 0 && enemyHp <= 0) {
     gameOver = true; winner = 'player';
@@ -523,7 +506,7 @@ export function applyNextTurnPrep(state: GameState): GameState {
 }
 
 export function canMove(unit: BoardUnit, toR: number, toC: number, board: (BoardUnit | null)[][]): boolean {
-  if (toR < 0 || toR >= BOARD_ROWS || toC < 0 || toC >= BOARD_COLS) return false;
+  if (toR <= 0 || toR >= BOARD_ROWS - 1 || toC < 0 || toC >= BOARD_COLS) return false;
   if (board[toR][toC] !== null) return false;
   return chebyshevDist(unit.row, unit.col, toR, toC) <= unit.moveRange;
 }
@@ -540,6 +523,44 @@ export function moveUnit(state: GameState, fromR: number, fromC: number, toR: nu
   board[toR][toC] = unit;
 
   return { ...state, board };
+}
+
+export function attackCastle(state: GameState, attackerR: number, attackerC: number, isPlayerCastle: boolean): GameState {
+  const board = cloneBoard(state.board);
+  const attacker = board[attackerR][attackerC];
+  if (!attacker || attacker.hasAttacked) return state;
+
+  const targetRow = isPlayerCastle ? BOARD_ROWS - 1 : 0;
+  const dist = Math.abs(attacker.row - targetRow);
+  if (dist > attacker.attackRange) return state;
+
+  const dmg = Math.max(1, attacker.stars === 2 ? Math.round(attacker.attack * 1.5) : attacker.attack);
+  
+  let newPlayerHp = state.playerHp;
+  let newEnemyHp = state.enemyHp;
+  
+  if (isPlayerCastle) {
+    newPlayerHp = Math.max(0, newPlayerHp - dmg);
+  } else {
+    newEnemyHp = Math.max(0, newEnemyHp - dmg);
+  }
+
+  attacker.hasAttacked = true;
+
+  const logs = [...state.battleLog];
+  logs.push({ 
+    id: genId('log'), 
+    message: `🏰 ${attacker.name} menyerang Kerajaan ${isPlayerCastle ? 'Kamu' : 'Musuh'}! (-${dmg} HP)`, 
+    type: 'attack' 
+  });
+
+  return {
+    ...state,
+    board,
+    playerHp: newPlayerHp,
+    enemyHp: newEnemyHp,
+    battleLog: logs.slice(-60)
+  };
 }
 
 export function attackUnit(state: GameState, attackerR: number, attackerC: number, targetR: number, targetC: number): GameState {

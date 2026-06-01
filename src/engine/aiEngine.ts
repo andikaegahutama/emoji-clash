@@ -9,6 +9,7 @@ import {
   canMove,
   moveUnit,
   attackUnit,
+  attackCastle,
   manhattanDist,
   processTurnEffects,
   castSpell
@@ -137,7 +138,14 @@ export function runAITurn(initialState: GameState): GameState {
       
       const target = findNearestPlayer(unit, state.board);
       if (!target) {
-        // No players, just move down if possible
+        // No players, check if can attack castle
+        if (!unit.hasAttacked && Math.abs(unit.row - (BOARD_ROWS - 1)) <= unit.attackRange) {
+          state = attackCastle(state, unit.row, unit.col, true);
+          hasActions = true;
+          break;
+        }
+
+        // otherwise just move down if possible
         if (!unit.hasMoved) {
           if (canMove(unit, unit.row + 1, unit.col, state.board)) {
             state = moveUnit(state, unit.row, unit.col, unit.row + 1, unit.col);
@@ -146,7 +154,20 @@ export function runAITurn(initialState: GameState): GameState {
           }
           unit.hasMoved = true; // Mark done if can't move down
         }
+        
+        // Mark attack done if can't do anything else
+        if (!unit.hasAttacked) {
+           unit.hasAttacked = true;
+           state.board[unit.row][unit.col]!.hasAttacked = true;
+        }
         continue;
+      }
+
+      // If can attack player castle immediately, prefer that! (or attack player unit)
+      if (!unit.hasAttacked && Math.abs(unit.row - (BOARD_ROWS - 1)) <= unit.attackRange) {
+        state = attackCastle(state, unit.row, unit.col, true);
+        hasActions = true;
+        break;
       }
 
       // If can attack immediately, do so

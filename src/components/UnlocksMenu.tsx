@@ -87,14 +87,23 @@ function HeroCard({ unit, isLocked, currentProgress, playerGold, onUnlock }: { u
   const canAfford = playerGold >= price;
   
   return (
-    <div className={`collection-card ${isLocked ? 'locked' : ''}`} style={isLocked ? { height: 'auto', paddingBottom: '16px' } : undefined}>
-      {isLocked && <div className="lock-overlay" style={{ opacity: 0.2 }}>🔒</div>}
+    <div className={`collection-card ${isLocked && !isReadyToUnlock ? 'locked' : ''}`} style={isLocked ? { 
+      height: 'auto', paddingBottom: '16px',
+      borderColor: isReadyToUnlock ? '#fbbf24' : undefined,
+      boxShadow: isReadyToUnlock ? '0 0 15px rgba(251, 191, 36, 0.3)' : undefined
+    } : undefined}>
+      {isLocked && !isReadyToUnlock && <div className="lock-overlay" style={{ opacity: 0.2 }}>🔒</div>}
       <div className="col-header" style={{ borderColor: faction.color, color: faction.color }}>
         {faction.emoji} {faction.name}
       </div>
-      <div className="col-emoji">{isLocked ? '❓' : unit.emoji}</div>
-      <div className="col-name">{isLocked ? '???' : unit.name}</div>
-      {!isLocked && (
+      <div className="col-emoji">{isLocked && !isReadyToUnlock ? '❓' : unit.emoji}</div>
+      <div className="col-name" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+        {isLocked && !isReadyToUnlock ? '???' : unit.name}
+        {(!isLocked || isReadyToUnlock) && (
+          <span style={{ fontSize: '0.7rem', color: '#fbbf24', background: 'rgba(251,191,36,0.15)', padding: '2px 6px', borderRadius: '8px' }}>🔋 {unit.cost}</span>
+        )}
+      </div>
+      {(!isLocked || isReadyToUnlock) && (
         <>
           <div className="col-stats">
             <span>❤️ {unit.hp}</span>
@@ -123,11 +132,12 @@ function HeroCard({ unit, isLocked, currentProgress, playerGold, onUnlock }: { u
             disabled={!isReadyToUnlock || !canAfford}
             onClick={() => onUnlock(price)}
             style={{ 
-              width: '100%', padding: '6px', borderRadius: '4px', border: 'none', fontWeight: 'bold', cursor: isReadyToUnlock && canAfford ? 'pointer' : 'not-allowed',
-              background: isReadyToUnlock && canAfford ? '#fbbf24' : '#475569', color: isReadyToUnlock && canAfford ? '#000' : '#94a3b8'
+              width: '100%', padding: '8px', borderRadius: '4px', border: isReadyToUnlock ? '2px solid #fbbf24' : 'none', fontWeight: 'bold', cursor: isReadyToUnlock && canAfford ? 'pointer' : 'not-allowed',
+              background: isReadyToUnlock ? (canAfford ? '#fbbf24' : 'transparent') : '#475569', 
+              color: isReadyToUnlock ? (canAfford ? '#000' : '#fbbf24') : '#94a3b8'
             }}
           >
-            {isReadyToUnlock ? `BELI 🪙 ${price}` : 'TERKUNCI'}
+            {isReadyToUnlock ? (canAfford ? `✨ UNLOCK (🪙 ${price})` : `KURANG KOIN (🪙 ${price})`) : 'TERKUNCI 🔒'}
           </button>
         </div>
       )}
@@ -142,14 +152,18 @@ function SpellCard({ spell, isLocked, currentProgress, playerGold, onUnlock }: {
   const canAfford = playerGold >= price;
 
   return (
-    <div className={`collection-card rarity-border-${spell.rarity} ${isLocked ? 'locked' : ''}`} style={isLocked ? { height: 'auto', paddingBottom: '16px' } : undefined}>
-      {isLocked && <div className="lock-overlay" style={{ opacity: 0.2 }}>🔒</div>}
+    <div className={`collection-card rarity-border-${spell.rarity} ${isLocked && !isReadyToUnlock ? 'locked' : ''}`} style={isLocked ? { 
+      height: 'auto', paddingBottom: '16px',
+      borderColor: isReadyToUnlock ? '#fbbf24' : undefined,
+      boxShadow: isReadyToUnlock ? '0 0 15px rgba(251, 191, 36, 0.3)' : undefined
+    } : undefined}>
+      {isLocked && !isReadyToUnlock && <div className="lock-overlay" style={{ opacity: 0.2 }}>🔒</div>}
       <div className="col-header spell-header">
         ⚡ {spell.cost} Mana
       </div>
-      <div className="col-emoji">{isLocked ? '❓' : spell.emoji}</div>
-      <div className="col-name">{isLocked ? '???' : spell.name}</div>
-      {!isLocked && (
+      <div className="col-emoji">{isLocked && !isReadyToUnlock ? '❓' : spell.emoji}</div>
+      <div className="col-name">{isLocked && !isReadyToUnlock ? '???' : spell.name}</div>
+      {(!isLocked || isReadyToUnlock) && (
         <>
           <div className="col-rarity">{spell.rarity.toUpperCase()}</div>
           <div className="col-desc">{spell.description}</div>
@@ -170,11 +184,12 @@ function SpellCard({ spell, isLocked, currentProgress, playerGold, onUnlock }: {
             disabled={!isReadyToUnlock || !canAfford}
             onClick={() => onUnlock(price)}
             style={{ 
-              width: '100%', padding: '6px', borderRadius: '4px', border: 'none', fontWeight: 'bold', cursor: isReadyToUnlock && canAfford ? 'pointer' : 'not-allowed',
-              background: isReadyToUnlock && canAfford ? '#fbbf24' : '#475569', color: isReadyToUnlock && canAfford ? '#000' : '#94a3b8'
+              width: '100%', padding: '8px', borderRadius: '4px', border: isReadyToUnlock ? '2px solid #fbbf24' : 'none', fontWeight: 'bold', cursor: isReadyToUnlock && canAfford ? 'pointer' : 'not-allowed',
+              background: isReadyToUnlock ? (canAfford ? '#fbbf24' : 'transparent') : '#475569', 
+              color: isReadyToUnlock ? (canAfford ? '#000' : '#fbbf24') : '#94a3b8'
             }}
           >
-            {isReadyToUnlock ? `BELI 🪙 ${price}` : 'TERKUNCI'}
+            {isReadyToUnlock ? (canAfford ? `✨ UNLOCK (🪙 ${price})` : `KURANG KOIN (🪙 ${price})`) : 'TERKUNCI 🔒'}
           </button>
         </div>
       )}

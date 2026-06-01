@@ -10,6 +10,7 @@ import {
   BOARD_COLS,
   moveUnit,
   attackUnit,
+  attackCastle,
   processTurnEffects,
   checkWinCondition,
   castSpell,
@@ -98,6 +99,11 @@ export function useGameState(customDeckIds?: string[]) {
             }
           }
         } else {
+          // Check if clicking enemy castle
+          if (row === 0) {
+            const nextState = attackCastle(prev, sr, sc, false);
+            return { ...checkWinCondition(nextState), selectedBoardUnit: null };
+          }
           if (!sUnit.hasMoved && canMove(sUnit, row, col, prev.board)) {
             const nextState = moveUnit(prev, sr, sc, row, col);
             return { ...nextState, selectedBoardUnit: { row, col } };

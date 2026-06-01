@@ -42,7 +42,7 @@ export default function DecksMenu({ currentDeck, onSave, onBack }: DecksMenuProp
   const effectiveDeck = deck.slice(0, maxDeckSlot);
 
   const handleAddCard = (unitId: string) => {
-    if (deck.length < maxDeckSlot) {
+    if (deck.length < maxDeckSlot && !deck.includes(unitId)) {
       setDeck([...deck, unitId]);
     }
   };
@@ -210,46 +210,55 @@ export default function DecksMenu({ currentDeck, onSave, onBack }: DecksMenuProp
             ✨ Spells
           </button>
         </div>
-        <p className="collection-hint" style={{ textAlign: 'center' }}>Klik kartu untuk menambahkannya ke deck (Bisa lebih dari 1).</p>
+        <p className="collection-hint" style={{ textAlign: 'center' }}>Klik kartu untuk menambahkannya ke deck. Setiap jenis kartu hanya bisa dimasukkan 1x.</p>
         <div className="collection-grid">
-          {activeTab === 'heroes' && availableUnits.map(unit => (
-            <div 
-              key={unit.id} 
-              className={`collection-card deck-builder-card ${effectiveDeck.length >= maxDeckSlot ? 'disabled' : ''}`}
-              onClick={() => effectiveDeck.length < maxDeckSlot && handleAddCard(unit.id)}
-            >
-              <div className="col-header" style={{ borderColor: FACTION_META[unit.faction].color, color: FACTION_META[unit.faction].color }}>
-                {FACTION_META[unit.faction].emoji} {FACTION_META[unit.faction].name}
+          {activeTab === 'heroes' && availableUnits.map(unit => {
+            const isSelected = effectiveDeck.includes(unit.id);
+            return (
+              <div 
+                key={unit.id} 
+                className={`collection-card deck-builder-card ${(effectiveDeck.length >= maxDeckSlot || isSelected) ? 'disabled' : ''}`}
+                onClick={() => !isSelected && effectiveDeck.length < maxDeckSlot && handleAddCard(unit.id)}
+              >
+                <div className="col-header" style={{ borderColor: FACTION_META[unit.faction].color, color: FACTION_META[unit.faction].color }}>
+                  {FACTION_META[unit.faction].emoji} {FACTION_META[unit.faction].name}
+                </div>
+                <div className="col-emoji">{unit.emoji}</div>
+                <div className="col-name" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px' }}>
+                  {unit.name}
+                  <span style={{ fontSize: '0.7rem', color: '#fbbf24', background: 'rgba(251,191,36,0.15)', padding: '2px 6px', borderRadius: '8px' }}>🔋 {unit.cost}</span>
+                </div>
+                <div className="col-stats">
+                  <span>❤️ {unit.hp}</span>
+                  <span title={`Tipe Serangan: ${unit.attackType}`}>
+                    {unit.attackType === 'melee' ? '🗡️' : unit.attackType === 'ranged' ? '🎯' : '💥'} {unit.attack}
+                  </span>
+                </div>
+                <div style={{ fontSize: '0.7rem', textAlign: 'center', color: '#94a3b8', marginTop: '2px', textTransform: 'capitalize' }}>
+                  Type: {unit.attackType}
+                </div>
+                <div className="add-overlay">{isSelected ? '✔️ DI DECK' : '+ TAMBAH'}</div>
               </div>
-              <div className="col-emoji">{unit.emoji}</div>
-              <div className="col-name">{unit.name}</div>
-              <div className="col-stats">
-                <span>❤️ {unit.hp}</span>
-                <span title={`Tipe Serangan: ${unit.attackType}`}>
-                  {unit.attackType === 'melee' ? '🗡️' : unit.attackType === 'ranged' ? '🎯' : '💥'} {unit.attack}
-                </span>
+            );
+          })}
+          {activeTab === 'spells' && availableSpells.map(spell => {
+            const isSelected = effectiveDeck.includes(spell.id);
+            return (
+              <div 
+                key={spell.id} 
+                className={`collection-card deck-builder-card rarity-border-${spell.rarity} ${(effectiveDeck.length >= maxDeckSlot || isSelected) ? 'disabled' : ''}`}
+                onClick={() => !isSelected && effectiveDeck.length < maxDeckSlot && handleAddCard(spell.id)}
+              >
+                <div className="col-header spell-header">
+                  ⚡ {spell.cost} Mana
+                </div>
+                <div className="col-emoji">{spell.emoji}</div>
+                <div className="col-name">{spell.name}</div>
+                <div className="col-rarity" style={{marginTop: 8}}>{spell.rarity.toUpperCase()}</div>
+                <div className="add-overlay">{isSelected ? '✔️ DI DECK' : '+ TAMBAH'}</div>
               </div>
-              <div style={{ fontSize: '0.7rem', textAlign: 'center', color: '#94a3b8', marginTop: '2px', textTransform: 'capitalize' }}>
-                Type: {unit.attackType}
-              </div>
-              <div className="add-overlay">+ TAMBAH</div>
-            </div>
-          ))}
-          {activeTab === 'spells' && availableSpells.map(spell => (
-            <div 
-              key={spell.id} 
-              className={`collection-card deck-builder-card rarity-border-${spell.rarity} ${effectiveDeck.length >= maxDeckSlot ? 'disabled' : ''}`}
-              onClick={() => effectiveDeck.length < maxDeckSlot && handleAddCard(spell.id)}
-            >
-              <div className="col-header spell-header">
-                ⚡ {spell.cost} Mana
-              </div>
-              <div className="col-emoji">{spell.emoji}</div>
-              <div className="col-name">{spell.name}</div>
-              <div className="col-rarity" style={{marginTop: 8}}>{spell.rarity.toUpperCase()}</div>
-              <div className="add-overlay">+ TAMBAH</div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

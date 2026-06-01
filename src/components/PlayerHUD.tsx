@@ -22,7 +22,7 @@ function HpBar({
   return (
     <div className="hp-display">
       <div className="hp-label">
-        {owner === 'player' ? '🛡️ HP Kamu' : '👹 HP Musuh'}
+        {owner === 'player' ? '🛡️ HP Kerajaan Kamu' : '🏰 HP Kerajaan Musuh'}
       </div>
       <div className="hp-value" style={{ color }}>
         {hp}

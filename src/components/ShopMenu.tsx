@@ -54,11 +54,12 @@ export default function ShopMenu({ onBack }: ShopMenuProps) {
     setTimeout(() => setNotification(null), 2500);
   };
 
-  const rerollPrice = rerollQuota === 0 ? 100 : rerollQuota * 200;
-  // Harga slot naik tiap level: 2→3: 100, 3→4: 200, 4→5: 300, 5→6: 400, 6→7: 500
-  const slotPrice = maxHandSlot < 7 ? (maxHandSlot - 1) * 100 : 0;
+  const rerollPrice = rerollQuota < 10 ? (rerollQuota === 0 ? 100 : rerollQuota * 200) : 0;
+  // Harga slot naik tiap level: 2→3: 100, 3→4: 200, dll
+  const slotPrice = maxHandSlot < 10 ? (maxHandSlot - 1) * 100 : 0;
 
   const handleBuyReroll = () => {
+    if (rerollQuota >= 10) return;
     if (!deductGold(rerollPrice)) { showNotif('❌ Koin tidak cukup!'); return; }
     upgradeReroll();
     refresh();
@@ -66,7 +67,7 @@ export default function ShopMenu({ onBack }: ShopMenuProps) {
   };
 
   const handleBuySlot = () => {
-    if (maxHandSlot >= 7) return;
+    if (maxHandSlot >= 10) return;
     if (!deductGold(slotPrice)) { showNotif('❌ Koin tidak cukup!'); return; }
     upgradeHandSlot();
     refresh();
@@ -90,15 +91,17 @@ export default function ShopMenu({ onBack }: ShopMenuProps) {
     {
       id: 'reroll',
       icon: '🔄',
-      title: rerollQuota === 0 ? 'Unlock Reroll Kartu' : `Reroll Kartu — Lv.${rerollQuota}`,
-      subtitle: rerollQuota === 0 ? 'BELUM DIBUKA' : `Kuota: ${rerollQuota}x per match`,
-      description: rerollQuota === 0
-        ? 'Buka kemampuan eksklusif untuk mengocok ulang semua kartu di tangan kapan saja selama pertandingan. Gunakan saat kartu di tangan tidak menguntungkan!'
-        : `Tingkatkan kuota reroll menjadi ${rerollQuota + 1}x per pertandingan. Semakin banyak kuota, semakin fleksibel strategi kamu!`,
+      title: rerollQuota >= 10 ? 'Reroll Kartu — MAXED' : (rerollQuota === 0 ? 'Unlock Reroll Kartu' : `Reroll Kartu — Lv.${rerollQuota}/${10}`),
+      subtitle: rerollQuota >= 10 ? 'MAKSIMAL' : (rerollQuota === 0 ? 'BELUM DIBUKA' : `Kuota: ${rerollQuota}x per match`),
+      description: rerollQuota >= 10
+        ? 'Batas maksimal (10x reroll per pertandingan) sudah tercapai!'
+        : (rerollQuota === 0
+          ? 'Buka kemampuan eksklusif untuk mengocok ulang semua kartu di tangan kapan saja selama pertandingan. Gunakan saat kartu di tangan tidak menguntungkan!'
+          : `Tingkatkan kuota reroll menjadi ${rerollQuota + 1}x per pertandingan. Semakin banyak kuota, semakin fleksibel strategi kamu!`),
       price: rerollPrice,
       currentLevel: rerollQuota === 0 ? 'Terkunci 🔒' : `${rerollQuota}x / match`,
-      nextLevel: rerollQuota === 0 ? '1x / match' : `${rerollQuota + 1}x / match`,
-      maxed: false,
+      nextLevel: rerollQuota >= 10 ? 'Maxed!' : (rerollQuota === 0 ? '1x / match' : `${rerollQuota + 1}x / match`),
+      maxed: rerollQuota >= 10,
       accentColor: '#3b82f6',
       glowColor: 'rgba(59,130,246,0.3)',
       onBuy: handleBuyReroll,
@@ -107,15 +110,15 @@ export default function ShopMenu({ onBack }: ShopMenuProps) {
     {
       id: 'slot',
       icon: '🃏',
-      title: maxHandSlot >= 7 ? 'Slot Tangan — MAXED' : `Slot Tangan — Lv.${maxHandSlot - 2}/${7 - 2}`,
-      subtitle: maxHandSlot >= 7 ? 'MAKSIMAL' : `Kapasitas: ${maxHandSlot} kartu`,
-      description: maxHandSlot >= 7
-        ? 'Kapasitas tangan kamu sudah mencapai batas maksimal 7 kartu. Nikmati fleksibilitas penuh dalam memilih strategi!'
+      title: maxHandSlot >= 10 ? 'Slot Tangan — MAXED' : `Slot Tangan — Lv.${maxHandSlot - 1}/${9}`,
+      subtitle: maxHandSlot >= 10 ? 'MAKSIMAL' : `Kapasitas: ${maxHandSlot} kartu`,
+      description: maxHandSlot >= 10
+        ? 'Kapasitas tangan kamu sudah mencapai batas maksimal 10 kartu. Nikmati fleksibilitas penuh dalam memilih strategi!'
         : `Perluas kapasitas tangan dari ${maxHandSlot} menjadi ${maxHandSlot + 1} slot. Lebih banyak pilihan kartu = lebih banyak opsi strategi tiap giliran!`,
       price: slotPrice,
       currentLevel: `${maxHandSlot} slot`,
-      nextLevel: maxHandSlot >= 7 ? 'Maxed!' : `${maxHandSlot + 1} slot`,
-      maxed: maxHandSlot >= 7,
+      nextLevel: maxHandSlot >= 10 ? 'Maxed!' : `${maxHandSlot + 1} slot`,
+      maxed: maxHandSlot >= 10,
       accentColor: '#fbbf24',
       glowColor: 'rgba(251,191,36,0.3)',
       onBuy: handleBuySlot,
@@ -258,13 +261,13 @@ export default function ShopMenu({ onBack }: ShopMenuProps) {
           <h3 style={{ margin: '0 0 16px 0', color: '#94a3b8', fontSize: '0.85rem', textTransform: 'uppercase', letterSpacing: '2px' }}>
             Kuota Reroll per Match
           </h3>
-          <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+          <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
             {rerollQuota === 0 ? (
               <div style={{ color: '#475569', fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <span style={{ fontSize: '1.5rem' }}>🔒</span> Belum di-unlock
               </div>
             ) : (
-              Array.from({ length: Math.min(rerollQuota + 2, 5) }).map((_, i) => (
+              Array.from({ length: rerollQuota < 10 ? rerollQuota + 1 : 10 }).map((_, i) => (
                 <div key={i} style={{
                   width: '48px', height: '48px', borderRadius: '50%',
                   background: i < rerollQuota ? 'linear-gradient(135deg, #3b82f6, #1d4ed8)' : 'rgba(51,65,85,0.5)',
