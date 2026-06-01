@@ -234,7 +234,7 @@ export function drawRandomCard(deckTypes: string[]): HandCard {
 }
 
 export function fillHand(hand: HandCard[], deckTypes: string[], maxHandSize: number): HandCard[] {
-  let newHand = [...hand];
+  const newHand = [...hand];
   while (newHand.length < maxHandSize) {
     newHand.push(drawRandomCard(deckTypes));
   }
@@ -325,7 +325,7 @@ export function calcDamage(
 }
 
 export function processTurnEffects(state: GameState, isPlayerTurnStart: boolean): GameState {
-  let board = cloneBoard(state.board);
+  const board = cloneBoard(state.board);
   const logs: BattleLogEntry[] = [...state.battleLog];
   const cursedCells = [...state.cursedCells];
 
@@ -475,7 +475,7 @@ export function checkWinCondition(state: GameState): GameState {
     try {
       const prev = parseInt(localStorage.getItem('emojiClash_totalMatches') || '0', 10);
       localStorage.setItem('emojiClash_totalMatches', (prev + 1).toString());
-    } catch (e) { /* noop */ }
+    } catch { /* noop */ }
     return {
       ...state,
       board,

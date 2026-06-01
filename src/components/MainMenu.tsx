@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getGold, useGoldListener } from '../engine/economyEngine';
+import { getGold, subscribeToGoldUpdates } from '../engine/economyEngine';
 
 interface MainMenuProps {
   onStartGame: () => void;
@@ -11,7 +11,7 @@ interface MainMenuProps {
 
 export default function MainMenu({ onStartGame, onOpenUnlocks, onOpenDecks, onOpenQuests, onOpenShop }: MainMenuProps) {
   const [gold, setGold] = useState(getGold());
-  useEffect(() => useGoldListener(() => setGold(getGold())), []);
+  useEffect(() => subscribeToGoldUpdates(() => setGold(getGold())), []);
 
   return (
     <div className="main-menu">

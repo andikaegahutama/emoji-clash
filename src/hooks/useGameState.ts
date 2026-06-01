@@ -157,7 +157,7 @@ export function useGameState(customDeckIds?: string[]) {
   }, []);
 
   // ── Restart the game ─────────────────────────────────────────────────────
-  const restartGame = useCallback((deckIds?: string[] | any) => {
+  const restartGame = useCallback((deckIds?: string[] | unknown) => {
     const validDeckIds = Array.isArray(deckIds) ? deckIds : undefined;
     setState(initGameState(validDeckIds || customDeckIds));
   }, [customDeckIds]);

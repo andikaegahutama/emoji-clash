@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import {
   getGold,
-  useGoldListener,
+  subscribeToGoldUpdates,
   deductGold,
   getRerollQuota,
   getMaxHandSlot,
@@ -9,7 +9,7 @@ import {
   upgradeHandSlot,
   getDeckSlot,
   upgradeDeckSlot,
-  useUpgradesListener,
+  subscribeToUpgrades,
 } from '../engine/economyEngine';
 
 interface ShopMenuProps {
@@ -46,8 +46,8 @@ export default function ShopMenu({ onBack }: ShopMenuProps) {
     setDeckSlot(getDeckSlot());
   };
 
-  useEffect(() => useGoldListener(refresh), []);
-  useEffect(() => useUpgradesListener(refresh), []);
+  useEffect(() => subscribeToGoldUpdates(refresh), []);
+  useEffect(() => subscribeToUpgrades(refresh), []);
 
   const showNotif = (msg: string) => {
     setNotification(msg);

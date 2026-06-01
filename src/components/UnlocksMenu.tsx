@@ -5,7 +5,7 @@ import { SPELL_DEFINITIONS } from '../data/spells';
 import type { SpellDef } from '../data/spells';
 import { getQuestProgress, isCardUnlocked, unlockCard } from '../engine/questEngine';
 import type { QuestProgress } from '../engine/questEngine';
-import { getGold, useGoldListener, deductGold } from '../engine/economyEngine';
+import { getGold, subscribeToGoldUpdates, deductGold } from '../engine/economyEngine';
 
 interface UnlocksMenuProps {
   onBack: () => void;
@@ -13,14 +13,10 @@ interface UnlocksMenuProps {
 
 export default function UnlocksMenu({ onBack }: UnlocksMenuProps) {
   const [activeTab, setActiveTab] = useState<'hero' | 'spells'>('hero');
-  const [progress, setProgress] = useState<QuestProgress>({});
+  const [progress, setProgress] = useState<QuestProgress>(getQuestProgress);
   const [gold, setGold] = useState(getGold());
 
-  useEffect(() => {
-    setProgress(getQuestProgress());
-  }, []);
-
-  useEffect(() => useGoldListener(() => setGold(getGold())), []);
+  useEffect(() => subscribeToGoldUpdates(() => setGold(getGold())), []);
 
   const handleUnlock = (cardId: string, price: number) => {
     if (deductGold(price)) {

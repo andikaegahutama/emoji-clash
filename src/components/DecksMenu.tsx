@@ -3,7 +3,7 @@ import { UNIT_DEFINITIONS, FACTION_META } from '../data/units';
 import { SPELL_DEFINITIONS } from '../data/spells';
 import { SYNERGY_DEFINITIONS } from '../engine/synergy';
 import { isCardUnlocked } from '../engine/questEngine';
-import { getDeckSlot, useUpgradesListener } from '../engine/economyEngine';
+import { getDeckSlot, subscribeToUpgrades } from '../engine/economyEngine';
 import type { Faction } from '../types/game';
 
 interface DecksMenuProps {
@@ -19,7 +19,7 @@ function getMatchesPlayed(): number {
   try {
     const raw = localStorage.getItem('emojiClash_totalMatches');
     if (raw !== null) return parseInt(raw, 10);
-  } catch (e) { /* noop */ }
+  } catch { /* noop */ }
   return 0;
 }
 
@@ -36,7 +36,7 @@ export default function DecksMenu({ currentDeck, onSave, onBack }: DecksMenuProp
   const [activeTab, setActiveTab] = useState<'heroes' | 'spells'>('heroes');
   const [maxDeckSlot, setMaxDeckSlot] = useState(getEffectiveMaxDeckSlot());
 
-  useEffect(() => useUpgradesListener(() => setMaxDeckSlot(getEffectiveMaxDeckSlot())), []);
+  useEffect(() => subscribeToUpgrades(() => setMaxDeckSlot(getEffectiveMaxDeckSlot())), []);
 
   // Trim deck to current max if needed
   const effectiveDeck = deck.slice(0, maxDeckSlot);

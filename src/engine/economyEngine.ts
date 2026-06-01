@@ -6,8 +6,8 @@ export function getGold(): number {
     if (raw !== null) {
       return parseInt(raw, 10);
     }
-  } catch (e) {
-    console.error('Failed to parse gold', e);
+  } catch {
+    console.error('Failed to parse gold');
   }
   return 100; // Default awal
 }
@@ -32,7 +32,7 @@ export function deductGold(amount: number): boolean {
   return false;
 }
 
-export function useGoldListener(callback: () => void) {
+export function subscribeToGoldUpdates(callback: () => void) {
   // Useful to bind to React component later
   window.addEventListener('gold-updated', callback);
   return () => window.removeEventListener('gold-updated', callback);
@@ -47,7 +47,7 @@ export function getRerollQuota(): number {
   try {
     const raw = localStorage.getItem(REROLL_QUOTA_KEY);
     if (raw !== null) return parseInt(raw, 10);
-  } catch (e) { /* noop */ }
+  } catch { /* noop */ }
   return 0;
 }
 
@@ -55,7 +55,7 @@ export function getMaxHandSlot(): number {
   try {
     const raw = localStorage.getItem(MAX_HAND_SLOT_KEY);
     if (raw !== null) return parseInt(raw, 10);
-  } catch (e) { /* noop */ }
+  } catch { /* noop */ }
   return 2; // Default awal: 2 slot
 }
 
@@ -85,7 +85,7 @@ export function getDeckSlot(): number {
   try {
     const raw = localStorage.getItem(DECK_SLOT_KEY);
     if (raw !== null) return parseInt(raw, 10);
-  } catch (e) { /* noop */ }
+  } catch { /* noop */ }
   return 1; // Default awal: 1 slot deck
 }
 
@@ -97,7 +97,7 @@ export function upgradeDeckSlot(): void {
   }
 }
 
-export function useUpgradesListener(callback: () => void) {
+export function subscribeToUpgrades(callback: () => void) {
   window.addEventListener('upgrades-updated', callback);
   return () => window.removeEventListener('upgrades-updated', callback);
 }
